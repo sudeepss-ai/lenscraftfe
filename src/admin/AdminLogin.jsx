@@ -1,13 +1,18 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { apiRequest, setAdminAuth } from '../api/client'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { apiRequest, getAdminAuth, setAdminAuth } from '../api/client'
 
 const AdminLogin = () => {
   const navigate = useNavigate()
+  const existingAuth = getAdminAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  if (existingAuth?.token && existingAuth.user?.role === 'admin') {
+    return <Navigate to="/admin" replace />
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()

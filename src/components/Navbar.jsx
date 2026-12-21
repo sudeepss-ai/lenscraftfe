@@ -34,12 +34,18 @@ const Navbar = () => {
           />
         </form>
 
-        <div className="flex flex-wrap gap-5 text-sm text-neutral-300">
+        <div className="flex flex-wrap items-center gap-5 text-sm text-neutral-300">
           <Link to="/" className="hover:text-white transition">Home</Link>
           <Link to="/gallery" className="hover:text-white transition">Gallery</Link>
           <Link to="/booking" className="hover:text-white transition">Booking</Link>
           <Link to="/register" className="hover:text-white transition">Register</Link>
           <Link to="/about" className="hover:text-white transition">About</Link>
+          <Link
+            to="/admin/login"
+            className="border border-neutral-700 text-neutral-200 hover:border-white hover:text-white px-3 py-1 rounded-md text-xs transition"
+          >
+            Admin Login
+          </Link>
         </div>
 
       </div>

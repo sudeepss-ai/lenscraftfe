@@ -27,6 +27,7 @@ const Footer = () => {
               <Link to="/booking" className="hover:text-white transition">Booking</Link>
               <Link to="/register" className="hover:text-white transition">Register</Link>
               <Link to="/about" className="hover:text-white transition">About</Link>
+              <Link to="/admin/login" className="hover:text-white transition">Admin Login</Link>
             </div>
           </div>
 
