@@ -106,11 +106,10 @@ const PhotographerForm = ({ onRegistered }) => {
               setMode('register')
               setError('')
             }}
-            className={`px-4 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
-              mode === 'register'
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${mode === 'register'
                 ? 'bg-white text-black'
                 : 'border border-neutral-700 text-neutral-300 hover:text-white'
-            }`}
+              }`}
           >
             New Registration
           </button>
@@ -121,11 +120,10 @@ const PhotographerForm = ({ onRegistered }) => {
               setMode('login')
               setError('')
             }}
-            className={`px-4 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
-              mode === 'login'
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${mode === 'login'
                 ? 'bg-white text-black'
                 : 'border border-neutral-700 text-neutral-300 hover:text-white'
-            }`}
+              }`}
           >
             Photographer Login
           </button>
