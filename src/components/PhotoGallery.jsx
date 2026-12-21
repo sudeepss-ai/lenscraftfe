@@ -1,14 +1,73 @@
-
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { FaSearch } from 'react-icons/fa'
 import PhotoCard from './PhotoCard'
-import samplePortrait from '../assets/sample-portrait.jpg'
-import sampleStreet from '../assets/sample-street.jpg'
-import sampleWedding from '../assets/sample-wedding.jpg'
-import sampleLandscape from '../assets/sample-landscape.jpg'
-import sampleWildlife from '../assets/sample-wildlife.jpg'
-import sampleFashion from '../assets/sample-fashion.jpg'
+import { apiRequest } from '../api/client'
 
-const PhotoGallery = () => {
+const PhotoGallery = ({ onOpenRegister, onPhotosChanged, refreshKey }) => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchInput, setSearchInput] = useState(searchParams.get('q') || '')
+  const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category') || '')
+  const [photos, setPhotos] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const activeQuery = searchParams.get('q') || ''
+  const activeCategory = searchParams.get('category') || ''
+
+  useEffect(() => {
+    let active = true
+    const params = new URLSearchParams()
+    if (activeQuery) params.set('q', activeQuery)
+    if (activeCategory) params.set('category', activeCategory)
+    const qs = params.toString()
+
+    apiRequest(`/api/photos${qs ? `?${qs}` : ''}`)
+      .then((data) => {
+        if (active) {
+          setPhotos(data)
+          setError('')
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [activeQuery, activeCategory, refreshKey])
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const next = new URLSearchParams()
+    if (searchInput.trim()) next.set('q', searchInput.trim())
+    if (categoryFilter) next.set('category', categoryFilter)
+    setSearchParams(next)
+  }
+
+  const handleClearSearch = () => {
+    setSearchInput('')
+    setCategoryFilter('')
+    setSearchParams({})
+  }
+
+  const handleToggle = async (photoId, updates) => {
+    try {
+      const updated = await apiRequest(`/api/photos/${photoId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      })
+      setPhotos((prev) => prev.map((p) => (p._id === photoId ? updated : p)))
+      if (onPhotosChanged) onPhotosChanged()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <section className="panel" id="photo-gallery">
 
@@ -23,79 +82,73 @@ const PhotoGallery = () => {
           </p>
         </div>
 
-        <a href="#photographer-modal" className="btn shrink-0">
+        <button
+          type="button"
+          onClick={onOpenRegister}
+          className="btn shrink-0"
+        >
           Add Photographs
-        </a>
+        </button>
       </div>
 
-      <form action="#photo-gallery" className="flex flex-col md:flex-row gap-3 mb-6">
+      <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-3 mb-6">
         <div className="flex items-center bg-neutral-950 border border-neutral-700 rounded-lg px-4 py-3 flex-1 focus-within:border-white transition">
           <FaSearch className="text-neutral-400 mr-3 shrink-0" />
           <input
             type="search"
-            name="q"
-            placeholder="Search photographs by title or category..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search photographs by title, photographer, or category..."
             className="bg-transparent text-white placeholder-neutral-500 outline-none w-full text-sm"
           />
         </div>
 
         <select
-          name="category"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
           className="bg-neutral-950 border border-neutral-700 rounded-lg px-4 py-3 text-white text-sm md:w-52"
         >
           <option value="">All Categories</option>
-          <option>Portrait</option>
-          <option>Street</option>
-          <option>Wedding</option>
-          <option>Landscape</option>
-          <option>Wildlife</option>
-          <option>Fashion</option>
+          <option value="Portrait">Portrait</option>
+          <option value="Street">Street</option>
+          <option value="Wedding">Wedding</option>
+          <option value="Landscape">Landscape</option>
+          <option value="Wildlife">Wildlife</option>
+          <option value="Fashion">Fashion</option>
         </select>
 
         <button type="submit" className="btn shrink-0">
           Search
         </button>
+
+        {(activeQuery || activeCategory) && (
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            className="border border-neutral-700 text-neutral-300 hover:text-white hover:border-white px-4 py-3 rounded-lg text-sm transition shrink-0"
+          >
+            Reset
+          </button>
+        )}
       </form>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {error && (
+        <p className="text-neutral-300 border border-neutral-700 bg-neutral-950 rounded-lg p-3 mb-4 text-sm">
+          {error}
+        </p>
+      )}
 
-        <PhotoCard
-          image={samplePortrait}
-          title="Golden Hour Portrait"
-          category="Portrait"
-        />
-
-        <PhotoCard
-          image={sampleStreet}
-          title="Rainy Dusk Walk"
-          category="Street"
-        />
-
-        <PhotoCard
-          image={sampleWedding}
-          title="Stone Archway Vows"
-          category="Wedding"
-        />
-
-        <PhotoCard
-          image={sampleLandscape}
-          title="Alpine Sunrise Lake"
-          category="Landscape"
-        />
-
-        <PhotoCard
-          image={sampleWildlife}
-          title="Bengal Tiger Trail"
-          category="Wildlife"
-        />
-
-        <PhotoCard
-          image={sampleFashion}
-          title="Cobalt Steps Editorial"
-          category="Fashion"
-        />
-
-      </div>
+      {loading ? (
+        <p className="empty">Loading photographs...</p>
+      ) : photos.length === 0 ? (
+        <p className="empty">No matching photographs found.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {photos.map((photo) => (
+            <PhotoCard key={photo._id} photo={photo} onToggle={handleToggle} />
+          ))}
+        </div>
+      )}
 
     </section>
   )

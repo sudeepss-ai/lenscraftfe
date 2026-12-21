@@ -1,8 +1,17 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { FaSearch } from 'react-icons/fa'
-import React from 'react'
 
 const Navbar = () => {
+  const [query, setQuery] = useState('')
+  const navigate = useNavigate()
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const trimmed = query.trim()
+    navigate(trimmed ? `/gallery?q=${encodeURIComponent(trimmed)}` : '/gallery')
+  }
+
   return (
     <nav className="bg-black border-b border-neutral-800 px-6 py-5">
       <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-5">
@@ -12,13 +21,14 @@ const Navbar = () => {
         </Link>
 
         <form
-          action="/gallery"
+          onSubmit={handleSearch}
           className="flex items-center bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 w-full sm:w-64 focus-within:border-neutral-500 transition"
         >
           <FaSearch className="text-neutral-400 text-xs mr-2 shrink-0" />
           <input
             type="search"
-            name="q"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search photos, categories..."
             className="bg-transparent text-sm text-white placeholder-neutral-500 outline-none w-full"
           />

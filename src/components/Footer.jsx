@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { FaInstagram, FaLinkedin, FaGithub, FaEnvelope, FaPhoneAlt } from 'react-icons/fa'
-import React from 'react'
 
 const Footer = () => {
   return (

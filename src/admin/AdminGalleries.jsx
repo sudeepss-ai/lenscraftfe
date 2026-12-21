@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import AdminNavbar from './AdminNavbar'
 import CreatePrivateGallery from '../components/CreatePrivateGallery'
 import PrivateGallery from '../components/PrivateGallery'
 
 const AdminGalleries = () => {
+  const [refreshKey, setRefreshKey] = useState(0)
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-neutral-100 flex flex-col">
       <AdminNavbar />
@@ -18,8 +21,8 @@ const AdminGalleries = () => {
           </h1>
         </div>
 
-        <CreatePrivateGallery />
-        <PrivateGallery />
+        <CreatePrivateGallery onCreated={() => setRefreshKey((k) => k + 1)} />
+        <PrivateGallery refreshKey={refreshKey} />
 
       </main>
 

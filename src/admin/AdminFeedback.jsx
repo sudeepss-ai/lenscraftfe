@@ -1,6 +1,39 @@
+import { useEffect, useState } from 'react'
 import AdminNavbar from './AdminNavbar'
+import { apiRequest } from '../api/client'
 
 const AdminFeedback = () => {
+  const [feedbacks, setFeedbacks] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/feedbacks', { authRole: 'admin' })
+      .then((data) => {
+        if (active) setFeedbacks(data)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleStatusUpdate = async (id, approvalStatus) => {
+    try {
+      const updated = await apiRequest(`/api/feedbacks/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ approvalStatus }),
+        authRole: 'admin',
+      })
+      setFeedbacks((prev) => prev.map((f) => (f._id === id ? updated : f)))
+    } catch {
+      // Ignore transient error
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-neutral-100 flex flex-col">
       <AdminNavbar />
@@ -22,69 +55,37 @@ const AdminFeedback = () => {
             Submitted Client Feedbacks
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-            <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-5">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-semibold text-white">Ananya Sharma</h3>
-                <span className="border border-neutral-600 text-white text-xs px-3 py-1 rounded-full">
-                  Approved
-                </span>
-              </div>
-              <p className="text-neutral-500 text-xs mb-3">
-                Golden Hour Portrait • Nov 19, 2026
-              </p>
-              <p className="text-neutral-300 text-sm leading-relaxed">
-                The warm window lighting and crisp focus look timeless. Approved for final high-res print and album delivery.
-              </p>
+          {loading ? (
+            <p className="empty">Loading client feedbacks...</p>
+          ) : feedbacks.length === 0 ? (
+            <p className="empty">No client feedbacks submitted yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {feedbacks.map((fb) => (
+                <div key={fb._id} className="bg-neutral-950 border border-neutral-800 rounded-xl p-5">
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <h3 className="text-lg font-semibold text-white">{fb.clientName}</h3>
+                    <select
+                      value={fb.approvalStatus}
+                      onChange={(e) => handleStatusUpdate(fb._id, e.target.value)}
+                      className="bg-neutral-900 border border-neutral-700 text-white text-xs px-3 py-1 rounded-full"
+                    >
+                      <option value="Approved">Approved</option>
+                      <option value="Changes Required">Changes Required</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                  </div>
+                  <p className="text-neutral-500 text-xs mb-3">
+                    {fb.targetName}
+                    {fb.createdAt ? ` • ${new Date(fb.createdAt).toLocaleDateString()}` : ''}
+                  </p>
+                  <p className="text-neutral-300 text-sm leading-relaxed">
+                    {fb.comment}
+                  </p>
+                </div>
+              ))}
             </div>
-
-            <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-5">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-semibold text-white">Rohan Verma</h3>
-                <span className="border border-neutral-700 text-neutral-300 text-xs px-3 py-1 rounded-full">
-                  Changes Required
-                </span>
-              </div>
-              <p className="text-neutral-500 text-xs mb-3">
-                Rohan &amp; Kavya — Wedding Vault • Nov 22, 2026
-              </p>
-              <p className="text-neutral-300 text-sm leading-relaxed">
-                Love the framing through the stone archway — please crop slightly tighter on the left edge for the cover shot.
-              </p>
-            </div>
-
-            <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-5">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-semibold text-white">Meera Nair</h3>
-                <span className="border border-neutral-600 text-white text-xs px-3 py-1 rounded-full">
-                  Approved
-                </span>
-              </div>
-              <p className="text-neutral-500 text-xs mb-3">
-                Rainy Dusk Walk • Nov 21, 2026
-              </p>
-              <p className="text-neutral-300 text-sm leading-relaxed">
-                The neon reflections on the wet street came out vibrant and sharp. Ready for editorial publication.
-              </p>
-            </div>
-
-            <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-5">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-semibold text-white">Vikram Desai</h3>
-                <span className="border border-neutral-800 text-neutral-400 text-xs px-3 py-1 rounded-full">
-                  Rejected
-                </span>
-              </div>
-              <p className="text-neutral-500 text-xs mb-3">
-                Alpine Sunrise Lake • Nov 24, 2026
-              </p>
-              <p className="text-neutral-300 text-sm leading-relaxed">
-                Prefer the wider landscape frame from the second morning set instead of this tighter crop.
-              </p>
-            </div>
-
-          </div>
+          )}
 
         </section>
 

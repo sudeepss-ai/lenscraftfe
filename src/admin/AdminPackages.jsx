@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import AdminNavbar from './AdminNavbar'
 import Packages from '../components/Packages'
 import ExistingPackages from '../components/ExistingPackages'
 
 const AdminPackages = () => {
+  const [refreshKey, setRefreshKey] = useState(0)
+  const triggerRefresh = () => setRefreshKey((k) => k + 1)
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-neutral-100 flex flex-col">
       <AdminNavbar />
@@ -18,8 +22,8 @@ const AdminPackages = () => {
           </h1>
         </div>
 
-        <Packages />
-        <ExistingPackages />
+        <Packages onCreated={triggerRefresh} />
+        <ExistingPackages refreshKey={refreshKey} allowDelete onDeleted={triggerRefresh} />
 
       </main>
 

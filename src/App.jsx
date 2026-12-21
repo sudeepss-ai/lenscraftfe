@@ -9,6 +9,9 @@ import AdminPackages from './admin/AdminPackages'
 import AdminGalleries from './admin/AdminGalleries'
 import AdminPayments from './admin/AdminPayments'
 import AdminFeedback from './admin/AdminFeedback'
+import AdminAccount from './admin/AdminAccount'
+import AdminLogin from './admin/AdminLogin'
+import AdminGuard from './admin/AdminGuard'
 import Register from './pages/Register'
 import CreatePortfolio from './pages/CreatePortfolio'
 import About from './pages/About'
@@ -25,12 +28,14 @@ const App = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/portfolio" element={<CreatePortfolio />} />
         <Route path="/about" element={<About />} />
-        <Route path="/admin" element={<Dashboard />} />
-        <Route path="/admin/appointments" element={<AdminAppointments />} />
-        <Route path="/admin/packages" element={<AdminPackages />} />
-        <Route path="/admin/galleries" element={<AdminGalleries />} />
-        <Route path="/admin/payments" element={<AdminPayments />} />
-        <Route path="/admin/feedback" element={<AdminFeedback />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminGuard><Dashboard /></AdminGuard>} />
+        <Route path="/admin/appointments" element={<AdminGuard><AdminAppointments /></AdminGuard>} />
+        <Route path="/admin/packages" element={<AdminGuard><AdminPackages /></AdminGuard>} />
+        <Route path="/admin/galleries" element={<AdminGuard><AdminGalleries /></AdminGuard>} />
+        <Route path="/admin/payments" element={<AdminGuard><AdminPayments /></AdminGuard>} />
+        <Route path="/admin/feedback" element={<AdminGuard><AdminFeedback /></AdminGuard>} />
+        <Route path="/admin/account" element={<AdminGuard><AdminAccount /></AdminGuard>} />
       </Routes>
     </BrowserRouter>
   )
